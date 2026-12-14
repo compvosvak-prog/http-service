@@ -1,35 +1,19 @@
-package app.http;
-
-import tools.jackson.databind.json.JsonMapper;
+package app.controller;
 
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-final class JsonObject {
+final class BodyFields {
 
     private final Map<String, Object> fields;
 
-    private JsonObject(Map<String, Object> fields) {
+    BodyFields(Map<String, Object> fields) {
+        if (fields == null) {
+            throw ApiException.badRequest("Ожидается JSON-объект");
+        }
         this.fields = fields;
-    }
-
-    @SuppressWarnings("unchecked")
-    static JsonObject parse(byte[] body, JsonMapper mapper) {
-        if (body.length == 0) {
-            throw ApiException.badRequest("Тело запроса пустое, ожидается JSON-объект");
-        }
-        Object value;
-        try {
-            value = mapper.readValue(body, Object.class);
-        } catch (Exception | StackOverflowError e) { 
-            throw ApiException.badRequest("Тело запроса не является корректным JSON");
-        }
-        if (!(value instanceof Map<?, ?> map)) {
-            throw ApiException.badRequest("Ожидается JSON-объект, а пришло что-то другое");
-        }
-        return new JsonObject((Map<String, Object>) map);
     }
 
     void allowOnly(String... names) {

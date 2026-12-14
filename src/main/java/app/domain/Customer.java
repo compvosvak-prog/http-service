@@ -1,6 +1,6 @@
 package app.domain;
 
-final class Customer {
+public final class Customer {
 
     private final long id;
     private String name;
