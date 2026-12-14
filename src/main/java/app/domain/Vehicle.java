@@ -3,7 +3,7 @@ package app.domain;
 import java.time.Duration;
 import java.time.Instant;
 
-abstract class Vehicle {
+public abstract class Vehicle {
 
     private final long id;
     private String model;
@@ -45,8 +45,15 @@ abstract class Vehicle {
     }
 
     static long startedMinutes(Duration duration) {
-        long seconds = Math.max(0, duration.getSeconds());
-        return Math.max(1, (seconds + 59) / 60);
+        if (duration.isNegative() || duration.isZero()) {
+            return 1;
+        }
+        long minutes = duration.toMinutes();
+        return Math.max(1, minutes + (duration.minusMinutes(minutes).isZero() ? 0 : 1));
+    }
+
+    static long startedHours(long minutes) {
+        return (minutes + 59) / 60;
     }
 
     long id() {

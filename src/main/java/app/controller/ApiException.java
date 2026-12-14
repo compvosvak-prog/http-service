@@ -1,4 +1,4 @@
-package app.http;
+package app.controller;
 
 public final class ApiException extends RuntimeException {
 

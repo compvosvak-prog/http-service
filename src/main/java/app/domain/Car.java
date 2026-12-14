@@ -23,7 +23,7 @@ final class Car extends Vehicle {
 
     @Override
     long calculateCost(long startedMinutes) {
-        long hours = (startedMinutes + 59) / 60;
+        long hours = startedHours(startedMinutes);
         return 300 + hours * 600;
     }
 }

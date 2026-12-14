@@ -1,34 +1,34 @@
 package app.domain;
 
+import app.repository.CustomerRepository;
+import app.repository.VehicleRepository;
+
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
+// Один экземпляр сервиса защищает операции с обоими хранилищами общей блокировкой.
 public final class RentalService {
 
-    public static final int MAX_VEHICLES_PER_CUSTOMER = 2;
-    public static final int MAX_CARS_PER_CUSTOMER = 1;
+    private static final int MAX_VEHICLES_PER_CUSTOMER = 2;
+    private static final int MAX_CARS_PER_CUSTOMER = 1;
 
     private final Clock clock;
-    private final Map<Long, Vehicle> vehicles = new LinkedHashMap<>();
-    private final Map<Long, Customer> customers = new LinkedHashMap<>();
-    private long nextVehicleId = 1;
-    private long nextCustomerId = 1;
+    private final VehicleRepository vehicles;
+    private final CustomerRepository customers;
 
-    public RentalService(Clock clock) {
+    public RentalService(Clock clock, VehicleRepository vehicles, CustomerRepository customers) {
         this.clock = clock;
+        this.vehicles = vehicles;
+        this.customers = customers;
     }
 
     // ---------- транспорт ----------
 
     public synchronized VehicleInfo createVehicle(VehicleType type, String model) {
-        Vehicle vehicle = Vehicle.create(type, nextVehicleId, model);
-        vehicles.put(vehicle.id(), vehicle);
-        nextVehicleId++;
+        Vehicle vehicle = vehicles.create(id -> Vehicle.create(type, id, model));
         return VehicleInfo.of(vehicle);
     }
 
@@ -38,7 +38,7 @@ public final class RentalService {
 
     public synchronized List<VehicleInfo> listVehicles(VehicleFilter filter) {
         List<VehicleInfo> result = new ArrayList<>();
-        for (Vehicle v : vehicles.values()) {
+        for (Vehicle v : vehicles.findAll()) {
             if (filter.type() != null && v.type() != filter.type()) {
                 continue;
             }
@@ -74,15 +74,13 @@ public final class RentalService {
         if (vehicle.isRented()) {
             throw new ConflictException("Транспорт #" + id + " сейчас в аренде, удалить нельзя");
         }
-        vehicles.remove(id);
+        vehicles.delete(id);
     }
 
     // ---------- клиенты ----------
 
     public synchronized CustomerInfo createCustomer(String name, int age, boolean hasDriverLicense) {
-        Customer customer = new Customer(nextCustomerId, name, age, hasDriverLicense);
-        customers.put(customer.id(), customer);
-        nextCustomerId++;
+        Customer customer = customers.create(id -> new Customer(id, name, age, hasDriverLicense));
         return CustomerInfo.of(customer);
     }
 
@@ -92,7 +90,7 @@ public final class RentalService {
 
     public synchronized List<CustomerInfo> listCustomers(CustomerFilter filter) {
         List<CustomerInfo> result = new ArrayList<>();
-        for (Customer c : customers.values()) {
+        for (Customer c : customers.findAll()) {
             if (filter.nameContains() != null && !containsIgnoreCase(c.name(), filter.nameContains())) {
                 continue;
             }
@@ -134,7 +132,7 @@ public final class RentalService {
         if (!heldBy(id).isEmpty()) {
             throw new ConflictException("У клиента #" + id + " есть невозвращённый транспорт, удалить нельзя");
         }
-        customers.remove(id);
+        customers.delete(id);
     }
 
     public synchronized List<VehicleInfo> vehiclesOf(long customerId) {
@@ -195,7 +193,7 @@ public final class RentalService {
     // ---------- внутреннее ----------
 
     private Vehicle findVehicle(long id) {
-        Vehicle vehicle = vehicles.get(id);
+        Vehicle vehicle = vehicles.find(id);
         if (vehicle == null) {
             throw new NotFoundException("Транспорт #" + id + " не найден");
         }
@@ -203,7 +201,7 @@ public final class RentalService {
     }
 
     private Customer findCustomer(long id) {
-        Customer customer = customers.get(id);
+        Customer customer = customers.find(id);
         if (customer == null) {
             throw new NotFoundException("Клиент #" + id + " не найден");
         }
@@ -212,7 +210,7 @@ public final class RentalService {
 
     private List<Vehicle> heldBy(long customerId) {
         List<Vehicle> result = new ArrayList<>();
-        for (Vehicle v : vehicles.values()) {
+        for (Vehicle v : vehicles.findAll()) {
             if (v.renterId() != null && v.renterId() == customerId) {
                 result.add(v);
             }

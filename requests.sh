@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+# Запускать на только что запущенном сервере. Ожидаемые статусы указаны в комментариях.
+
 BASE=${BASE:-http://localhost:8080}
 JSON='Content-Type: application/json'
 
@@ -241,3 +244,20 @@ curl -i "$BASE/ping"
 # 200, итоговое состояние
 curl -i "$BASE/vehicles"
 curl -i "$BASE/customers"
+
+
+section "17. Дополнительные проверки Spring Boot"
+# 400, JSON с лишним содержимым после объекта
+curl -i -X POST "$BASE/customers" -H "$JSON" -d '{"name":"Ошибка","age":25} {}'
+# 400, явный null вместо булева поля
+curl -i -X POST "$BASE/customers" -H "$JSON" -d '{"name":"Ошибка","age":25,"hasDriverLicense":null}'
+# 400, число за пределами допустимой длины id
+curl -i "$BASE/vehicles/9999999999999999999"
+# 200, завершающий слеш как в первом задании
+curl -i "$BASE/vehicles/"
+# 400, тело ровно 64 КБ проходит ограничение размера, но не является JSON
+head -c 65536 /dev/zero | tr '\0' 'a' | curl -i -X POST "$BASE/customers" -H "$JSON" --data-binary @-
+# 413, 64 КБ + 1 байт, в том числе при передаче chunked
+head -c 65537 /dev/zero | tr '\0' 'a' | curl -i -X POST "$BASE/customers" -H "$JSON" -H 'Transfer-Encoding: chunked' --data-binary @-
+# 200, сервер продолжает работать
+curl -i "$BASE/ping"
