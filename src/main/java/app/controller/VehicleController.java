@@ -1,6 +1,7 @@
 package app.controller;
 
 import app.domain.*;
+import tools.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -62,9 +63,9 @@ public class VehicleController {
 
     @PostMapping({"/{id}/return", "/{id}/return/"})
     public ReturnReceipt giveBack(@PathVariable("id") String id,
-                                  @RequestBody(required = false) Map<String, Object> body) {
-        if (body != null) {
-            new BodyFields(body).allowOnly();
+                                  @RequestBody(required = false) JsonNode body) {
+        if (body != null && (!body.isObject() || !body.isEmpty())) {
+            throw ApiException.badRequest("Для возврата оставьте тело пустым или передайте {}");
         }
         return service.returnVehicle(QueryParams.id(id));
     }

@@ -7,6 +7,8 @@ import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.InvalidMediaTypeException;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -45,6 +47,15 @@ public class RequestLimitFilter extends OncePerRequestFilter {
             error(response, e.status(), e.code(), e.getMessage());
             return;
         }
+        try {
+            if (excludesJson(request)) {
+                response.setStatus(HttpServletResponse.SC_NOT_ACCEPTABLE);
+                return;
+            }
+        } catch (InvalidMediaTypeException e) {
+            response.setStatus(HttpServletResponse.SC_NOT_ACCEPTABLE);
+            return;
+        }
         String method = request.getMethod();
         if (!method.equals("POST") && !method.equals("PUT")) {
             chain.doFilter(request, response);
@@ -60,6 +71,22 @@ public class RequestLimitFilter extends OncePerRequestFilter {
             return;
         }
         chain.doFilter(new BufferedRequest(request, body), response);
+    }
+
+    // Явный запрет JSON важнее разрешения по маске */*.
+    private boolean excludesJson(HttpServletRequest request) {
+        var ranges = MediaType.parseMediaTypes(Collections.list(request.getHeaders("Accept")));
+        MediaType best = null;
+        for (MediaType range : ranges) {
+            if (!range.includes(MediaType.APPLICATION_JSON)) {
+                continue;
+            }
+            if (best == null || (best.isWildcardType() && !range.isWildcardType())
+                    || (best.isWildcardSubtype() && !range.isWildcardSubtype())) {
+                best = range;
+            }
+        }
+        return best != null && best.getQualityValue() == 0;
     }
 
     private void error(HttpServletResponse response, int status, String code, String message) throws IOException {

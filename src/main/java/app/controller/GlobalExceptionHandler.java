@@ -4,6 +4,7 @@ import app.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponse;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -49,6 +50,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorBody> method(HttpRequestMethodNotSupportedException e) {
         return ResponseEntity.status(405).headers(e.getHeaders())
                 .body(new ErrorBody("method_not_allowed", "Метод не поддерживается"));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity<Void> notAcceptable() {
+        return ResponseEntity.status(406).build();
     }
 
     @ExceptionHandler(Exception.class)

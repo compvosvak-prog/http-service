@@ -110,6 +110,9 @@ section "9. Операция «вернуть транспорт» (стоимо
 # 200, велосипед: 150 за начатый час, minutes=1 -> cost=150
 # 400, аренда продолжается
 curl -i -X POST "$BASE/vehicles/1/return" -H "$JSON" -d '{'
+# 400, JSON null не является пустым объектом
+curl -i -X POST "$BASE/vehicles/1/return" -H "$JSON" -d 'null'
+# 200, аренда всё ещё активна
 curl -i "$BASE/vehicles/1"
 # Корректный возврат
 curl -i -X POST "$BASE/vehicles/1/return"

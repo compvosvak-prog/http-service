@@ -7,7 +7,7 @@ public enum VehicleType {
 
     public static VehicleType parse(String text) {
         try {
-            return valueOf(text.trim().toUpperCase(Locale.ROOT));
+            return valueOf(Validation.text(text, "type").toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             throw new ValidationException("Неизвестный тип транспорта '" + text + "', допустимы: BIKE, SCOOTER, CAR");
         }
