@@ -274,6 +274,12 @@ class RentalServiceTest {
     }
 
     @Test
+    void rejectsControlCharacters() {
+        assertThrows(ValidationException.class, () -> service.createCustomer("\0", 25, true));
+        assertThrows(ValidationException.class, () -> service.createVehicle(VehicleType.BIKE, "A\0B"));
+    }
+
+    @Test
     void simultaneousRentalHasExactlyOneWinner() throws Exception {
         long bike = service.createVehicle(VehicleType.BIKE, "Stels").id();
         long first = service.createCustomer("Анна", 25, true).id();

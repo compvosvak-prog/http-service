@@ -6,6 +6,7 @@ import app.repository.VehicleRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 
@@ -90,6 +91,14 @@ public final class RentalService {
 
     public synchronized List<CustomerInfo> listCustomers(CustomerFilter filter) {
         List<CustomerInfo> result = new ArrayList<>();
+        var renters = new HashSet<Long>();
+        if (filter.renting() != null) {
+            for (Vehicle vehicle : vehicles.findAll()) {
+                if (vehicle.isRented()) {
+                    renters.add(vehicle.renterId());
+                }
+            }
+        }
         for (Customer c : customers.findAll()) {
             if (filter.nameContains() != null && !containsIgnoreCase(c.name(), filter.nameContains())) {
                 continue;
@@ -100,7 +109,7 @@ public final class RentalService {
             if (filter.minAge() != null && c.age() < filter.minAge()) {
                 continue;
             }
-            if (filter.renting() != null && heldBy(c.id()).isEmpty() == filter.renting()) {
+            if (filter.renting() != null && renters.contains(c.id()) != filter.renting()) {
                 continue;
             }
             result.add(CustomerInfo.of(c));

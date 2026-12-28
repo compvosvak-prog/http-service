@@ -81,7 +81,8 @@ public class RequestLimitFilter extends OncePerRequestFilter {
         // Первый API принимал JSON даже без заголовка Content-Type.
         @Override
         public String getContentType() {
-            return "application/json";
+            String type = super.getContentType();
+            return type == null ? "application/json" : type;
         }
 
         @Override

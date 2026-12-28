@@ -108,6 +108,10 @@ curl -i -X DELETE "$BASE/customers/1"
 
 section "9. Операция «вернуть транспорт» (стоимость зависит от типа)"
 # 200, велосипед: 150 за начатый час, minutes=1 -> cost=150
+# 400, аренда продолжается
+curl -i -X POST "$BASE/vehicles/1/return" -H "$JSON" -d '{'
+curl -i "$BASE/vehicles/1"
+# Корректный возврат
 curl -i -X POST "$BASE/vehicles/1/return"
 # 409, повторный возврат
 curl -i -X POST "$BASE/vehicles/1/return"
@@ -261,3 +265,9 @@ head -c 65536 /dev/zero | tr '\0' 'a' | curl -i -X POST "$BASE/customers" -H "$J
 head -c 65537 /dev/zero | tr '\0' 'a' | curl -i -X POST "$BASE/customers" -H "$JSON" -H 'Transfer-Encoding: chunked' --data-binary @-
 # 200, сервер продолжает работать
 curl -i "$BASE/ping"
+
+# 415, 406, 400. Клиент не должен появиться в списке
+curl -i "$BASE/customers" -H 'Content-Type: text/plain' -d '{"name":"Test","age":25}'
+curl -i "$BASE/customers" -H "$JSON" -H 'Accept: application/xml' -d '{"name":"Test","age":25}'
+curl -i "$BASE/customers" -H "$JSON" -d '{"name":"\u0000","age":25}'
+curl -i "$BASE/customers?q=Test"

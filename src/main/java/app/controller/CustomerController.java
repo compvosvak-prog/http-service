@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/customers")
+@RequestMapping(value = "/customers", produces = "application/json")
 public class CustomerController {
     private final RentalService service;
 

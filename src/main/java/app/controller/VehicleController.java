@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/vehicles")
+@RequestMapping(value = "/vehicles", produces = "application/json")
 public class VehicleController {
     private final RentalService service;
 
@@ -61,7 +61,11 @@ public class VehicleController {
     }
 
     @PostMapping({"/{id}/return", "/{id}/return/"})
-    public ReturnReceipt giveBack(@PathVariable("id") String id) {
+    public ReturnReceipt giveBack(@PathVariable("id") String id,
+                                  @RequestBody(required = false) Map<String, Object> body) {
+        if (body != null) {
+            new BodyFields(body).allowOnly();
+        }
         return service.returnVehicle(QueryParams.id(id));
     }
 

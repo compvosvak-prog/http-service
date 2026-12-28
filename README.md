@@ -29,7 +29,7 @@
 
 ## Запуск
 
-Для запуска нужны Java 25 и Maven.
+Для запуска нужны Java 21+ и Maven.
 
 ```bash
 mvn spring-boot:run
