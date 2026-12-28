@@ -1,13 +1,27 @@
 package app.domain;
 
+import jakarta.persistence.*;
+
 import java.time.Duration;
 import java.time.Instant;
 
+@Entity
+@Table(name = "vehicles")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "type")
 public abstract class Vehicle {
 
-    private final long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
+    protected Vehicle() {
+    }
+
     private String model;
-    private Long renterId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "renter_id")
+    private Customer renter;
     private Instant rentedAt;
 
     protected Vehicle(long id, String model) {
@@ -69,24 +83,28 @@ public abstract class Vehicle {
     }
 
     boolean isRented() {
-        return renterId != null;
+        return renter != null;
     }
 
     Long renterId() {
-        return renterId;
+        return renter == null ? null : renter.getId();
+    }
+
+    Customer renter() {
+        return renter;
     }
 
     Instant rentedAt() {
         return rentedAt;
     }
 
-    void markRented(long customerId, Instant at) {
-        this.renterId = customerId;
+    void markRented(Customer customer, Instant at) {
+        this.renter = customer;
         this.rentedAt = at;
     }
 
     void markReturned() {
-        this.renterId = null;
+        this.renter = null;
         this.rentedAt = null;
     }
 }

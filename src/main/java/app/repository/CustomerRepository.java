@@ -1,31 +1,27 @@
 package app.repository;
 
 import app.domain.Customer;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+
 import java.util.List;
-import java.util.function.LongFunction;
 
-public class CustomerRepository {
-    private final Map<Long, Customer> data = new LinkedHashMap<>();
-    private long nextId = 1;
+public interface CustomerRepository extends Repository<Customer, Long> {
+    Customer save(Customer entity);
 
-    public Customer create(LongFunction<Customer> factory) {
-        Customer value = factory.apply(nextId);
-        data.put(nextId++, value);
-        return value;
-    }
+    Customer findById(long id);
 
-    public Customer find(long id) {
-        return data.get(id);
-    }
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Customer c where c.id = ?1")
+    Customer lockById(long id);
 
-    public Collection<Customer> findAll() {
-        return List.copyOf(data.values());
-    }
+    void deleteById(long id);
 
-    public void delete(long id) {
-        data.remove(id);
-    }
+    @Query("select c from Customer c order by c.id")
+    List<Customer> findAll();
+
+    @Query("select distinct v.renter.id from Vehicle v where v.renter is not null")
+    java.util.Set<Long> renterIds();
 }

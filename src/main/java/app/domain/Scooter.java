@@ -1,6 +1,11 @@
 package app.domain;
 
-final class Scooter extends Vehicle {
+@jakarta.persistence.Entity
+@jakarta.persistence.DiscriminatorValue("SCOOTER")
+public class Scooter extends Vehicle {
+    protected Scooter() {
+    }
+
     Scooter(long id, String model) {
         super(id, model);
     }

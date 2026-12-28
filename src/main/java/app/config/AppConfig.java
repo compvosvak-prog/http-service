@@ -15,16 +15,6 @@ public class AppConfig {
     }
 
     @Bean
-    VehicleRepository vehicleRepository() {
-        return new VehicleRepository();
-    }
-
-    @Bean
-    CustomerRepository customerRepository() {
-        return new CustomerRepository();
-    }
-
-    @Bean
     RentalService rentalService(Clock clock, VehicleRepository vehicles, CustomerRepository customers) {
         return new RentalService(clock, vehicles, customers);
     }

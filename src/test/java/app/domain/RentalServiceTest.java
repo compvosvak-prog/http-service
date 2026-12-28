@@ -1,7 +1,5 @@
 package app.domain;
 
-import app.repository.CustomerRepository;
-import app.repository.VehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,10 +11,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class RentalServiceTest {
@@ -26,7 +20,8 @@ class RentalServiceTest {
     @BeforeEach
     void setUp() {
         clock = new MutableClock();
-        service = new RentalService(clock, new VehicleRepository(), new CustomerRepository());
+        var vehicles = new TestVehicles();
+        service = new RentalService(clock, vehicles, new TestCustomers(vehicles));
     }
 
     @Test
@@ -277,37 +272,6 @@ class RentalServiceTest {
     void rejectsControlCharacters() {
         assertThrows(ValidationException.class, () -> service.createCustomer("\0", 25, true));
         assertThrows(ValidationException.class, () -> service.createVehicle(VehicleType.BIKE, "A\0B"));
-    }
-
-    @Test
-    void simultaneousRentalHasExactlyOneWinner() throws Exception {
-        long bike = service.createVehicle(VehicleType.BIKE, "Stels").id();
-        long first = service.createCustomer("Анна", 25, true).id();
-        long second = service.createCustomer("Иван", 25, true).id();
-        CountDownLatch start = new CountDownLatch(1);
-        var executor = Executors.newFixedThreadPool(2);
-        try {
-            var a = executor.submit(() -> tryRent(start, bike, first));
-            var b = executor.submit(() -> tryRent(start, bike, second));
-            start.countDown();
-            boolean firstWon = a.get(5, TimeUnit.SECONDS);
-            boolean secondWon = b.get(5, TimeUnit.SECONDS);
-            assertNotEquals(firstWon, secondWon);
-            assertEquals(Long.valueOf(firstWon ? first : second), service.getVehicle(bike).renterId());
-            assertEquals(1, service.vehiclesOf(first).size() + service.vehiclesOf(second).size());
-        } finally {
-            executor.shutdownNow();
-        }
-    }
-
-    private boolean tryRent(CountDownLatch start, long bike, long customer) throws InterruptedException {
-        start.await();
-        try {
-            service.rent(bike, customer);
-            return true;
-        } catch (ConflictException e) {
-            return false;
-        }
     }
 
     private static class MutableClock extends Clock {

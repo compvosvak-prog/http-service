@@ -1,8 +1,17 @@
 package app.domain;
 
-public final class Customer {
+import jakarta.persistence.*;
 
-    private final long id;
+@Entity
+@Access(AccessType.FIELD)
+@Table(name = "customers")
+public class Customer {
+
+    private long id;
+
+    protected Customer() {
+    }
+
     private String name;
     private int age;
     private boolean hasDriverLicense;
@@ -18,8 +27,15 @@ public final class Customer {
         this.hasDriverLicense = hasDriverLicense;
     }
 
-    long id() {
+    @Id
+    @Access(AccessType.PROPERTY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    public long getId() {
         return id;
+    }
+
+    protected void setId(long id) {
+        this.id = id;
     }
 
     String name() {

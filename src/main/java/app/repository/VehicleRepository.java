@@ -1,31 +1,26 @@
 package app.repository;
 
 import app.domain.Vehicle;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+
 import java.util.List;
-import java.util.function.LongFunction;
 
-public class VehicleRepository {
-    private final Map<Long, Vehicle> data = new LinkedHashMap<>();
-    private long nextId = 1;
+public interface VehicleRepository extends Repository<Vehicle, Long> {
+    Vehicle save(Vehicle entity);
 
-    public Vehicle create(LongFunction<Vehicle> factory) {
-        Vehicle value = factory.apply(nextId);
-        data.put(nextId++, value);
-        return value;
-    }
+    Vehicle findById(long id);
 
-    public Vehicle find(long id) {
-        return data.get(id);
-    }
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from Vehicle v where v.id = ?1")
+    Vehicle lockById(long id);
 
-    public Collection<Vehicle> findAll() {
-        return List.copyOf(data.values());
-    }
+    void deleteById(long id);
 
-    public void delete(long id) {
-        data.remove(id);
-    }
+    @Query("select v from Vehicle v left join fetch v.renter order by v.id")
+    List<Vehicle> findAll();
+
+    List<Vehicle> findByRenterIdOrderById(long renterId);
 }

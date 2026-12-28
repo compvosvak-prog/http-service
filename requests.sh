@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Запускать на только что запущенном сервере. Ожидаемые статусы указаны в комментариях.
+# Запускать на пустой базе с начальными значениями счётчиков. Ожидаемые статусы указаны в комментариях.
 
 BASE=${BASE:-http://localhost:8080}
 JSON='Content-Type: application/json'
@@ -90,6 +90,7 @@ section "7. Состояние после аренды: связь ресурс�
 # 200, что на руках у Анны (1 и 3)
 curl -i "$BASE/customers/1/vehicles"
 # 200, всё арендованное (1, 2, 3, 5)
+# Поле renter содержит сведения о клиенте для каждой аренды
 curl -i "$BASE/vehicles?status=RENTED"
 # 200, транспорт Анны через фильтр
 curl -i "$BASE/vehicles?renterId=1"
@@ -107,11 +108,10 @@ curl -i -X DELETE "$BASE/vehicles/1"
 curl -i -X DELETE "$BASE/customers/1"
 
 section "9. Операция «вернуть транспорт» (стоимость зависит от типа)"
-# 200, велосипед: 150 за начатый час, minutes=1 -> cost=150
 # 400, аренда продолжается
 curl -i -X POST "$BASE/vehicles/1/return" -H "$JSON" -d '{'
 curl -i "$BASE/vehicles/1"
-# Корректный возврат
+# 200, велосипед: 150 за начатый час
 curl -i -X POST "$BASE/vehicles/1/return"
 # 409, повторный возврат
 curl -i -X POST "$BASE/vehicles/1/return"
