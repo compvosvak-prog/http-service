@@ -35,12 +35,12 @@ class TestCustomers implements CustomerRepository {
         data.remove(id);
     }
 
-    public List<Customer> findAll() {
-        return List.copyOf(data.values());
-    }
-
-    public java.util.Set<Long> renterIds() {
-        return vehicles.findAll().stream().filter(Vehicle::isRented)
+    public List<Customer> findByRenting(Boolean renting) {
+        if (renting == null) {
+            return List.copyOf(data.values());
+        }
+        var renters = vehicles.findAll().stream().filter(Vehicle::isRented)
                 .map(Vehicle::renterId).collect(java.util.stream.Collectors.toSet());
+        return data.values().stream().filter(c -> renters.contains(c.getId()) == renting).toList();
     }
 }

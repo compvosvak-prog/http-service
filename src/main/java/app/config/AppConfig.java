@@ -5,10 +5,17 @@ import app.repository.CustomerRepository;
 import app.repository.VehicleRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
+import tools.jackson.core.StreamReadFeature;
 import java.time.Clock;
 
 @Configuration
 public class AppConfig {
+    @Bean
+    JsonMapperBuilderCustomizer rejectDuplicateFields() {
+        return builder -> builder.enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION);
+    }
+
     @Bean
     Clock clock() {
         return Clock.systemUTC();

@@ -3,11 +3,11 @@ package app.domain;
 import app.repository.CustomerRepository;
 import app.repository.VehicleRepository;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Set;
-import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Locale;
 
@@ -92,8 +92,7 @@ public class RentalService {
 
     public List<CustomerInfo> listCustomers(CustomerFilter filter) {
         List<CustomerInfo> result = new ArrayList<>();
-        Set<Long> renters = filter.renting() == null ? Set.of() : customers.renterIds();
-        for (Customer c : customers.findAll()) {
+        for (Customer c : customers.findByRenting(filter.renting())) {
             if (filter.nameContains() != null && !containsIgnoreCase(c.name(), filter.nameContains())) {
                 continue;
             }
@@ -101,9 +100,6 @@ public class RentalService {
                 continue;
             }
             if (filter.minAge() != null && c.age() < filter.minAge()) {
-                continue;
-            }
-            if (filter.renting() != null && renters.contains(c.getId()) != filter.renting()) {
                 continue;
             }
             result.add(CustomerInfo.of(c));

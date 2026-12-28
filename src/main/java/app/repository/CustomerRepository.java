@@ -19,9 +19,11 @@ public interface CustomerRepository extends Repository<Customer, Long> {
 
     void deleteById(long id);
 
-    @Query("select c from Customer c order by c.id")
-    List<Customer> findAll();
-
-    @Query("select distinct v.renter.id from Vehicle v where v.renter is not null")
-    java.util.Set<Long> renterIds();
+    @Query(value = """
+            select c.* from customers c
+            where cast(?1 as boolean) is null
+               or exists (select 1 from vehicles v where v.renter_id = c.id) = ?1
+            order by c.id
+            """, nativeQuery = true)
+    List<Customer> findByRenting(Boolean renting);
 }

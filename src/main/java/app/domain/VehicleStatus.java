@@ -7,7 +7,7 @@ public enum VehicleStatus {
 
     public static VehicleStatus parse(String text) {
         try {
-            return valueOf(text.trim().toUpperCase(Locale.ROOT));
+            return valueOf(Validation.text(text, "status").toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             throw new ValidationException("Неизвестный статус '" + text + "', допустимы: AVAILABLE, RENTED");
         }

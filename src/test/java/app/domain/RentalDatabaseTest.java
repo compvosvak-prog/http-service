@@ -61,6 +61,11 @@ class RentalDatabaseTest {
             assertEquals("Customer " + i, list.get(i).renter().name());
         }
         assertEquals(1, stats.getPrepareStatementCount());
+
+        stats.clear();
+        var renters = service.listCustomers(new CustomerFilter(null, null, true, null));
+        assertTrue(renters.containsAll(list.stream().map(VehicleInfo::renter).toList()));
+        assertEquals(1, stats.getPrepareStatementCount());
     }
 
     @Test

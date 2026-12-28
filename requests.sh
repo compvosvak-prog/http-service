@@ -110,6 +110,9 @@ curl -i -X DELETE "$BASE/customers/1"
 section "9. Операция «вернуть транспорт» (стоимость зависит от типа)"
 # 400, аренда продолжается
 curl -i -X POST "$BASE/vehicles/1/return" -H "$JSON" -d '{'
+# 400, JSON null не является пустым объектом
+curl -i -X POST "$BASE/vehicles/1/return" -H "$JSON" -d 'null'
+# 200, аренда всё ещё активна
 curl -i "$BASE/vehicles/1"
 # 200, велосипед: 150 за начатый час
 curl -i -X POST "$BASE/vehicles/1/return"
